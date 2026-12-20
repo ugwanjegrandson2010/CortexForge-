@@ -1,5 +1,11 @@
 # CortexForge
 
++------------------------------------------------------------------------+
+|                                                                        |
+|                        C O R T E X F O R G E -                         |
+|                                                                        |
++------------------------------------------------------------------------+
+
 An adaptive learning system that measures you before it teaches you, generates
 questions in any style from your own material, and tells you the truth.
 
