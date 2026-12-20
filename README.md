@@ -107,6 +107,23 @@ nothing installed.
 
 ---
 
+## Docker
+
+```bash
+# Build
+docker build -t cortexforge:1.0.0 .
+
+# Run
+docker run -d -p 8731:8731 --name cortexforge cortexforge:1.0.0
+
+# Or use docker-compose
+docker-compose up -d
+```
+
+See `DOCKER.md` for production deployment instructions and security notes.
+
+---
+
 ## Architecture
 
 ```

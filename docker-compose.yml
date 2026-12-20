@@ -1,0 +1,17 @@
+version: '3.8'
+services:
+  cortexforge:
+    build: .
+    ports:
+      - "8731:8731"
+    volumes:
+      - cortexforge-data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8731/api/health')"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+
+volumes:
+  cortexforge-data:
