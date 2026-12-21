@@ -83,22 +83,23 @@ jobs:
 
       - name: Start server and run E2E tests
         run: |
-          python -m cortexforge.server --port 8731 --db /tmp/cf-e2e.db &
+          python -u -m cortexforge.server --port 8731 --db /tmp/cf-e2e.db \
+            > /tmp/cf-e2e-server.log 2>&1 &
           SERVER_PID=$!
           for i in $(seq 1 30); do
-            if curl -s http://127.0.0.1:8731/api/health > /dev/null 2>&1; then
+            if curl -sf http://127.0.0.1:8731/api/health > /dev/null; then
               break
             fi
             sleep 1
           done
-          TOKEN=$(curl -s http://127.0.0.1:8731/api/health | python3 -c "import sys,json; print(json.load(sys.stdin).get('token',''))")
-          if [ -z "$TOKEN" ]; then
-            echo "No token from server"
-            kill $SERVER_PID
-            exit 1
+          if python scripts/e2e.py http://127.0.0.1:8731; then
+            status=0
+          else
+            status=$?
+            cat /tmp/cf-e2e-server.log
           fi
-          python scripts/e2e.py http://127.0.0.1:8731 "$TOKEN"
           kill $SERVER_PID
+          exit $status
         shell: bash
 
   lint:
