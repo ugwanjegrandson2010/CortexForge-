@@ -9,6 +9,7 @@ import json
 import sys
 import urllib.error
 import urllib.request
+import uuid
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8731"
 TOKEN = sys.argv[2] if len(sys.argv) > 2 else ""
@@ -57,8 +58,31 @@ the mitochondria and releases energy rather than storing it. The overall yield
 is approximately 6 molecules of oxygen per molecule of glucose."""
 
 
+LID = ""
+
+
+def bootstrap():
+    """Create a throwaway account so the E2E exercises real auth."""
+    global TOKEN, LID
+    if TOKEN:
+        return True
+    st, data = call("POST", "/api/account/create", {
+        "email": f"e2e-{uuid.uuid4().hex[:12]}@example.invalid",
+        "password": "E2e-" + uuid.uuid4().hex + "-Aa1",
+        "display_name": "E2E",
+    })
+    if st in (200, 201) and data and data.get("api_token"):
+        TOKEN = data["api_token"]
+        LID = data.get("learner_id") or "e2e"
+        return True
+    print(f"  FAIL  account creation  {st} {data}")
+    return False
+
+
 def main():
     print(f"E2E against {BASE}\n")
+    if not bootstrap():
+        return report()
 
     print("[1] liveness and manifest")
     st, health = call("GET", "/api/health")
@@ -100,7 +124,7 @@ def main():
         check(f"traversal blocked: {bad}", st in (403, 404), st)
 
     print("\n[5] onboarding flow")
-    lid = "e2e"
+    lid = LID or "e2e"
     st, data = call("POST", "/api/onboarding/start", {"learner_id": lid}, TOKEN)
     check("onboarding starts", st == 200 and data.get("learner_id") == lid, st)
     seen = 0
@@ -231,13 +255,13 @@ def main():
     st, _ = call("POST", "/api/source", {"learner_id": "bad id!", "text": "x"}, TOKEN)
     check("invalid learner_id rejected", st == 400, st)
     st, _ = call("POST", "/api/generate",
-                 {"learner_id": "e2e", "text": SOURCE, "styles": ["nope"]}, TOKEN)
+                 {"learner_id": lid, "text": SOURCE, "styles": ["nope"]}, TOKEN)
     check("unknown style rejected", st == 400, st)
     st, _ = call("POST", "/api/generate",
-                 {"learner_id": "e2e", "text": SOURCE, "styles": "notalist"}, TOKEN)
+                 {"learner_id": lid, "text": SOURCE, "styles": "notalist"}, TOKEN)
     check("non-list styles rejected", st == 400, st)
     st, _ = call("POST", "/api/onboarding/record",
-                 {"learner_id": "e2e", "probe_id": "nonexistent", "answer": 1}, TOKEN)
+                 {"learner_id": lid, "probe_id": "nonexistent", "answer": 1}, TOKEN)
     check("unknown probe rejected", st == 404, st)
 
     return report()
