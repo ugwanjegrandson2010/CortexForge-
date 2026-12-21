@@ -34,7 +34,6 @@ from __future__ import annotations
 
 import json
 import mimetypes
-import os
 import re
 import threading
 import time
@@ -44,29 +43,27 @@ from pathlib import Path
 from typing import Any
 
 from . import __version__
-from .accounts import AccountManager, SmtpConfig, RateLimiter
+from .accounts import AccountManager, RateLimiter
 from .environment import (EnvironmentAudit, PrescriptionGenerator,
                          PhysicalEnvironment, DigitalEnvironment,
                          SocialEnvironment, TemporalEnvironment,
                          MaterialsEnvironment)
 from .evaluation import (create_default_registry, ScoringEngine,
-                         BatteryScheduler, score_and_update_profile,
-                         InstrumentRegistry)
+                         BatteryScheduler, InstrumentRegistry)
 from .instruments import task_manifest, score_task, REGISTRY
 from .learner_profile import LearnerProfile
 from .mcp import (CATALOGUE, build_mcp_config, core_servers, onboarding_plan,
                   write_mcp_config)
-from .neuroprotection import NeuroProtectionSystem, Trial
+from .neuroprotection import NeuroProtectionSystem
 from .onboarding import Onboarding, PROBES, PROBES_BY_ID
-from .profile import build_profile, grade_feedback, session_summary
-from .questiongen import ALL_STYLES, Question, generate_from_source, interleave
+from .profile import build_profile, session_summary
+from .questiongen import ALL_STYLES, Question, generate_from_source
 from .scheduler import Card, build_queue, retention_forecast
-from .security import (MAX_DOCUMENT_BYTES, SecurityError, escape_html,
-                       load_json_only, safe_join, sanitise_text,
-                       security_headers, secure_token)
+from .security import (MAX_DOCUMENT_BYTES, SecurityError, load_json_only,
+                       safe_join, sanitise_text, security_headers, secure_token)
 from .session import SessionRunner, SessionConfig, SessionType, StageName
 from .store import Store
-from .tracing import BKTSkill, BKTParams, Item, calibration_stats, select_next_item
+from .tracing import BKTSkill, Item, calibration_stats
 from .tutor import TutorHarness, TutorMode
 
 MAX_BODY_BYTES = 8 * 1024 * 1024
@@ -816,7 +813,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._error(400, "learner_id required")
         registry = self.state.eval_registries.setdefault(lid, create_default_registry())
         scheduler = self.state.eval_schedulers.setdefault(lid, BatteryScheduler(registry))
-        engine = self.state.eval_engines.setdefault(lid, ScoringEngine(registry))
+        self.state.eval_engines.setdefault(lid, ScoringEngine(registry))
         due = scheduler.recommend_today()
         instruments = []
         for inst_id in due:

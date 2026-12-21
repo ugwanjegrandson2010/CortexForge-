@@ -22,12 +22,10 @@ Three further rules are enforced in code:
 
 from __future__ import annotations
 
-import math
 import statistics
 from dataclasses import dataclass, field, asdict
-from typing import Iterable
 
-from .instruments import (EVIDENCE_MODERATE, EVIDENCE_STRONG, EVIDENCE_WEAK,
+from .instruments import (EVIDENCE_MODERATE, EVIDENCE_STRONG,
                           REGISTRY, servable_tasks)
 from .learner_profile import LearnerProfile
 
@@ -168,18 +166,18 @@ def obs_inhibitory_control(scores: dict, n: int) -> Observation | None:
     if cost is None:
         return None
     if cost < 40:
-        band, stmt = "low", ("Your reaction time barely changes when distracting "
-                             "information is present — you filter interference "
-                             "efficiently.")
+        stmt = ("Your reaction time barely changes when distracting "
+                "information is present — you filter interference "
+                "efficiently.")
         act = "You can take on tasks with heavy competing detail without losing speed."
     elif cost < 120:
-        band, stmt = "moderate", ("Distracting information costs you about "
-                                  f"{cost:.0f} ms per decision — a normal, "
-                                  "workable amount of interference.")
+        stmt = ("Distracting information costs you about "
+                f"{cost:.0f} ms per decision — a normal, "
+                "workable amount of interference.")
         act = "Reduce on-screen clutter when a task needs speed."
     else:
-        band, stmt = "high", (f"Distracting information costs you about {cost:.0f} ms "
-                              "per decision, which is a large penalty.")
+        stmt = (f"Distracting information costs you about {cost:.0f} ms "
+                "per decision, which is a large penalty.")
         act = ("Practise with the distractor present rather than removing it; "
                "the cost falls with exposure, not with avoidance.")
     return Observation(

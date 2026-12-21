@@ -20,7 +20,6 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass, field, asdict
-from typing import Callable
 
 # ---------------------------------------------------------------------------
 # Probe definitions
@@ -223,19 +222,19 @@ class LearningContract:
     def summary(self) -> str:
         """Plain-language contract the learner can read and challenge."""
         lines = [
-            f"WHAT THIS SYSTEM WILL DO FOR YOU",
-            f"",
+            "WHAT THIS SYSTEM WILL DO FOR YOU",
+            "",
             f"Goal: {self.goal_type or 'not established'}",
             f"Subject: {self.domain or 'not established'} ({self.domain_shape or 'shape unknown'})",
             f"Source material: {'yes — ' + self.source_kind if self.source_available else 'none yet; the system will fetch material'}",
-            f"",
+            "",
             f"Sessions: {self.session_minutes} minutes, {self.days_per_week} days per week, {self.best_time}",
             f"Target success rate: {self.target_success_rate:.0%} — you will fail about "
             f"{1 - self.target_success_rate:.0%} of items by design.",
-            f"",
+            "",
             f"Question styles that fit your material: {', '.join(self.question_styles) or 'to be determined'}",
-            f"",
-            f"WHAT IT WILL DO ABOUT COGNITIVE LOAD",
+            "",
+            "WHAT IT WILL DO ABOUT COGNITIVE LOAD",
         ]
         lines += [f"  - {x}" for x in self.intervention_plan] or ["  - (pending baseline)"]
         lines += ["", "WHAT WOULD PROVE THIS CONTRACT WRONG"]

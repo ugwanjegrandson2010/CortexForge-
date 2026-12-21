@@ -20,7 +20,6 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass, field, asdict
-from typing import Callable
 
 from .instruments import (
     EVIDENCE_STRONG, EVIDENCE_MODERATE, EVIDENCE_WEAK,

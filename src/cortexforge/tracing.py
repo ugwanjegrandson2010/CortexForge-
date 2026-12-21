@@ -16,7 +16,7 @@ IRT 2PL/3PL:
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 
 def _clamp(v: float, lo: float, hi: float) -> float:

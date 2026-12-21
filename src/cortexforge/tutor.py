@@ -16,7 +16,7 @@ from __future__ import annotations
 import re
 from dataclasses import asdict, dataclass, field
 from enum import Enum, IntEnum
-from typing import Optional, Protocol
+from typing import Protocol
 
 from .questiongen import Question
 

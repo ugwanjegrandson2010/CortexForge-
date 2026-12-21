@@ -30,8 +30,8 @@ class TestPathTraversal(unittest.TestCase):
         self.tmp.cleanup()
 
     def test_allows_contained_path(self):
-        p = safe_join(self.base, "sub", "ok.txt")
-        self.assertTrue(str(p).startswith(str(self.base)))
+        p = Path(safe_join(self.base, "sub", "ok.txt")).resolve()
+        self.assertTrue(p.is_relative_to(self.base.resolve()))
 
     def test_blocks_parent_traversal(self):
         with self.assertRaises(SecurityError):

@@ -17,7 +17,6 @@ from __future__ import annotations
 import argparse
 import curses
 import json
-import os
 import sys
 import threading
 import time
@@ -26,7 +25,7 @@ import urllib.request
 import urllib.parse
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Optional
+from typing import Any, Optional
 
 # ---------------------------------------------------------------------------
 # API client
@@ -546,7 +545,6 @@ class OnboardingScreen(Screen):
         if not probe:
             return False
         options = probe.get("options") or []
-        kind = probe.get("kind", "interview")
 
         if options:
             if ch in (curses.KEY_UP, ord("k")):

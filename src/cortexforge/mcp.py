@@ -28,7 +28,7 @@ from pathlib import Path
 from typing import Any
 
 from .security import (SecurityError, load_json_only, redact, safe_join,
-                       secure_token, validate_outbound_url)
+                       validate_outbound_url)
 
 # ---------------------------------------------------------------------------
 # Catalogue
@@ -449,8 +449,6 @@ def discover_oauth(url: str, timeout: float = 10.0) -> dict:
     Every URL is validated before the request. Returns a dict describing the
     endpoints, or raises SecurityError.
     """
-    import urllib.error
-    import urllib.request
 
     resource = validate_outbound_url(url)
     meta_url = resource.rstrip("/") + "/.well-known/oauth-protected-resource"

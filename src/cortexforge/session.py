@@ -22,16 +22,15 @@ Session types: practice, review, checkup, homework, explore, reflection.
 
 from __future__ import annotations
 
-import math
 import random
 import time
 from dataclasses import dataclass, field, asdict
 from enum import Enum
-from typing import Any, Callable, Iterable, Sequence
+from typing import Any
 
-from .scheduler import Card, build_queue, retention_forecast
-from .tracing import BKTSkill, BKTParams, Item, calibration_stats, select_next_item
-from .questiongen import Question, interleave
+from .scheduler import Card, build_queue
+from .tracing import BKTSkill, Item, calibration_stats, select_next_item
+from .questiongen import Question
 
 
 # ---------------------------------------------------------------------------

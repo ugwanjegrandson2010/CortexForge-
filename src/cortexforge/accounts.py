@@ -22,21 +22,16 @@ Database schema additions:
 from __future__ import annotations
 
 import hashlib
-import hmac
-import json
 import re
 import smtplib
 import ssl
 import threading
 import time
-from dataclasses import dataclass, field, asdict
+from dataclasses import dataclass, field
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
-from pathlib import Path
-from typing import Any
 
-from .security import (SecurityError, constant_time_compare, load_json_only,
-                       safe_join, sanitise_text, secure_token)
+from .security import (SecurityError, constant_time_compare, sanitise_text, secure_token)
 
 # ---------------------------------------------------------------------------
 # Constants

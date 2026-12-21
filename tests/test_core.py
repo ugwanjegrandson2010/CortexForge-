@@ -1,11 +1,13 @@
 """Core engine tests: scheduler, tracing, question generation, store,
 instruments, profile, onboarding, MCP."""
 
+import gc
 import json
 import math
 import os
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -500,6 +502,15 @@ class TestStore(unittest.TestCase):
 
     def tearDown(self):
         self.store.close()
+        # Windows can keep handles open briefly after sqlite3 closes a
+        # connection; retry the removal so teardown is not flaky.
+        gc.collect()
+        for _ in range(100):
+            try:
+                self.tmp.cleanup()
+                return
+            except OSError:
+                time.sleep(0.05)
         self.tmp.cleanup()
 
     def test_learner_roundtrip(self):
@@ -607,6 +618,8 @@ class TestStore(unittest.TestCase):
             t.start()
         for t in threads:
             t.join(timeout=30)
+        for t in threads:
+            self.assertFalse(t.is_alive(), "writer thread did not exit")
 
         self.assertEqual(errors, [], f"thread errors: {errors[:3]}")
         self.assertIsNotNone(self.store.get_learner("T0_0"))
@@ -640,6 +653,8 @@ class TestStore(unittest.TestCase):
             t.start()
         for t in ts:
             t.join(timeout=30)
+        for t in ts:
+            self.assertFalse(t.is_alive(), "worker thread did not exit")
         self.assertEqual(errors, [], f"errors: {errors[:3]}")
 
 
@@ -1206,6 +1221,8 @@ class TestMCP(unittest.TestCase):
         self.assertEqual(list(cfg["mcpServers"]), ["notion"])
 
     def test_write_config_permissions(self):
+        if os.name == "nt":
+            self.skipTest("POSIX permission bits are not enforced on Windows")
         with tempfile.TemporaryDirectory() as d:
             p = write_mcp_config(Path(d) / "mcp.json", ["notion"])
             self.assertTrue(p.is_file())
