@@ -1,0 +1,84 @@
+{
+  "name": "cortexforge-web-signup",
+  "root": ".",
+  "install": [
+    "${PYTHON} -m pip install -e ."
+  ],
+  "server": [
+    "${PYTHON}",
+    "-m",
+    "cortexforge.server",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "$PORT",
+    "--db",
+    "$DB"
+  ],
+  "health": "/api/health",
+  "ready_timeout": 60,
+  "browser": "playwright",
+  "flow": {
+    "start": "/",
+    "timeout_ms": 120000,
+    "fail_on_page_error": false,
+    "steps": [
+      {
+        "action": "wait_for_text",
+        "text": "Sign In",
+        "timeout_ms": 15000
+      },
+      {
+        "action": "click_text",
+        "value": "Create Account"
+      },
+      {
+        "action": "fill",
+        "selector": "#reg-name",
+        "value": "Sandbox QA"
+      },
+      {
+        "action": "fill",
+        "selector": "#reg-email",
+        "value": "${EMAIL}"
+      },
+      {
+        "action": "fill",
+        "selector": "#reg-password",
+        "value": "Cortex123"
+      },
+      {
+        "action": "click",
+        "selector": "#register-btn"
+      },
+      {
+        "action": "wait",
+        "selector": "#login-email",
+        "timeout_ms": 15000
+      },
+      {
+        "action": "fill",
+        "selector": "#login-password",
+        "value": "Cortex123"
+      },
+      {
+        "action": "click",
+        "selector": "#login-btn"
+      },
+      {
+        "action": "wait_for_text",
+        "text": "Step 1 of 13",
+        "timeout_ms": 30000
+      },
+      {
+        "action": "screenshot",
+        "value": "onboarding.png"
+      }
+    ]
+  },
+  "tests": [],
+  "timeout": 240,
+  "env": {
+    "PYTHONUNBUFFERED": "1"
+  }
+}

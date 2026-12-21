@@ -1,0 +1,43 @@
+name: sandbox-matrix
+on:
+  workflow_dispatch:
+    inputs:
+      os_list:
+        description: JSON array of GitHub runners
+        required: false
+        default: '["ubuntu-latest", "macos-latest", "windows-latest"]'
+permissions:
+  contents: read
+jobs:
+  app:
+    name: app (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJson(inputs.os_list) }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/ms-playwright
+            ~/Library/Caches/ms-playwright
+            ~/AppData/Local/ms-playwright
+          key: playwright-browsers-${{ runner.os }}-v1
+      - name: Run sandbox app
+        env:
+          PYTHONPATH: ${{ github.workspace }}/.sandbox/harness
+        run: python -m sandbox run app sandbox-app.json --browser playwright --out-dir .sandbox/out --report .sandbox/out/cli-report.json
+      - name: Upload sandbox report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sandbox-${{ matrix.os }}
+          path: .sandbox/out/
+          if-no-files-found: warn
